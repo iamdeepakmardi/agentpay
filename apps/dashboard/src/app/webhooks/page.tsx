@@ -1,5 +1,7 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { CheckCircle, XCircle, AlertCircle } from "lucide-react";
 
 const EVENTS = [
@@ -12,6 +14,8 @@ const DEMO_DELIVERIES = [
   { id: "dlv_002", event: "escrow.released",   url: "https://my-bot.fly.dev/hooks/agentpay", status: "delivered", httpStatus: 200, attempts: 1, createdAt: new Date(Date.now() - 90_000).toISOString() },
 ];
 
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
 function statusIcon(s: string) {
   if (s === "delivered") return <CheckCircle size={13} color="#10b981" />;
   if (s === "pending")   return <AlertCircle size={13} color="#f59e0b" />;
@@ -19,6 +23,24 @@ function statusIcon(s: string) {
 }
 
 export default function WebhooksPage() {
+  const [deliveries, setDeliveries] = useState<any[]>(DEMO_DELIVERIES);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchDeliveries() {
+    try {
+      // In a real app, we'd hit /v1/admin/webhooks
+      await fetch(`${API}/health`);
+    } catch {
+      // Ignore
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchDeliveries();
+  }, []);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
       <div>
@@ -50,8 +72,8 @@ export default function WebhooksPage() {
             </tr>
           </thead>
           <tbody>
-            {DEMO_DELIVERIES.map((d, i) => (
-              <tr key={d.id} style={{ borderBottom: i < DEMO_DELIVERIES.length - 1 ? "1px solid #2a3347" : "none" }}>
+            {deliveries.map((d, i) => (
+              <tr key={d.id} style={{ borderBottom: i < deliveries.length - 1 ? "1px solid #2a3347" : "none" }}>
                 <td className="px-5 py-4">{statusIcon(d.status)}</td>
                 <td className="px-5 py-4 font-mono text-xs" style={{ color: "#60a5fa" }}>{d.event}</td>
                 <td className="px-5 py-4 font-mono text-xs" style={{ color: "#94a3b8" }}>{d.url.slice(0, 40)}…</td>

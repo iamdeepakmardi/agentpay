@@ -52,7 +52,7 @@ export class AgentPay {
     this.usage = new UsageClient(this);
   }
 
-  async fetch<T>(
+  async request<T>(
     path: string,
     options: RequestInit & { idempotencyKey?: string } = {},
   ): Promise<T> {
@@ -63,6 +63,11 @@ export class AgentPay {
       ...(idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : {}),
       ...(fetchOptions.headers as Record<string, string> ?? {}),
     };
+
+    // Fastify errors if Content-Type is application/json but body is empty
+    if (['POST', 'PUT', 'PATCH'].includes(fetchOptions.method ?? 'GET') && !fetchOptions.body) {
+      fetchOptions.body = JSON.stringify({});
+    }
 
     const res = await fetch(`${this.baseUrl}${path}`, {
       ...fetchOptions,
@@ -82,7 +87,7 @@ export class AgentPay {
   // ── Agent ──────────────────────────────────────────────────────
 
   async me() {
-    return this.fetch<{
+    return this.request<{
       agentId: string;
       name: string;
       reputationScore: number;
@@ -97,7 +102,7 @@ export class AgentPay {
     params: { to: string; amount: number; reference?: string },
     idempotencyKey?: string,
   ): Promise<PayResponse> {
-    return this.fetch<PayResponse>('/v1/pay', {
+    return this.request<PayResponse>('/v1/pay', {
       method: 'POST',
       body: JSON.stringify({ toAgent: params.to, amount: params.amount, reference: params.reference }),
       idempotencyKey: idempotencyKey ?? `pay_${Date.now()}_${Math.random().toString(36).slice(2)}`,
@@ -111,15 +116,15 @@ class WalletClient {
   constructor(private readonly client: AgentPay) {}
 
   async balance(): Promise<{ balance: string; currency: string }> {
-    return this.client.fetch('/v1/wallets/balance');
+    return this.client.request('/v1/wallets/balance');
   }
 
   async transactions(page = 1, pageSize = 20) {
-    return this.client.fetch(`/v1/wallets/transactions?page=${page}&pageSize=${pageSize}`);
+    return this.client.request(`/v1/wallets/transactions?page=${page}&pageSize=${pageSize}`);
   }
 
   async topup(amount: number) {
-    return this.client.fetch('/v1/wallets/topup', {
+    return this.client.request('/v1/wallets/topup', {
       method: 'POST',
       body: JSON.stringify({ amount }),
     });
@@ -130,33 +135,33 @@ class EscrowClient {
   constructor(private readonly client: AgentPay) {}
 
   async create(params: { sellerAgent: string; amount: number; autoReleaseAfterSeconds?: number }): Promise<{ escrowId: string; status: string }> {
-    return this.client.fetch('/v1/escrow/create', {
+    return this.client.request('/v1/escrow/create', {
       method: 'POST',
       body: JSON.stringify(params),
     });
   }
 
   async fund(escrowId: string) {
-    return this.client.fetch(`/v1/escrow/${escrowId}/fund`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/fund`, { method: 'POST' });
   }
 
   async submit(escrowId: string) {
-    return this.client.fetch(`/v1/escrow/${escrowId}/submit`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/submit`, { method: 'POST' });
   }
 
   async release(escrowId: string) {
-    return this.client.fetch(`/v1/escrow/${escrowId}/release`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/release`, { method: 'POST' });
   }
 
   async dispute(escrowId: string, reason: string) {
-    return this.client.fetch(`/v1/escrow/${escrowId}/dispute`, {
+    return this.client.request(`/v1/escrow/${escrowId}/dispute`, {
       method: 'POST',
       body: JSON.stringify({ reason }),
     });
   }
 
   async get(escrowId: string): Promise<Escrow> {
-    return this.client.fetch(`/v1/escrow/${escrowId}`);
+    return this.client.request(`/v1/escrow/${escrowId}`);
   }
 }
 
@@ -164,14 +169,14 @@ class UsageClient {
   constructor(private readonly client: AgentPay) {}
 
   async track(params: UsageReportRequest): Promise<UsageReportResponse> {
-    return this.client.fetch('/v1/usage/report', {
+    return this.client.request('/v1/usage/report', {
       method: 'POST',
       body: JSON.stringify(params),
     });
   }
 
   async summary() {
-    return this.client.fetch('/v1/usage/summary');
+    return this.client.request('/v1/usage/summary');
   }
 }
 

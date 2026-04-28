@@ -31,7 +31,7 @@ export async function agentRoutes(app: FastifyInstance) {
           name,
           ownerId,
           apiKeyHash: hash,
-          metadata,
+          metadata: metadata as any,
           wallet: { create: { currency: 'CREDITS' } },
           apiKeys: { create: { keyHash: hash, name: 'default' } },
         },

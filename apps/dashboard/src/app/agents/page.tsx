@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
 import { Users, Shield, Clock, Star } from "lucide-react";
@@ -29,8 +30,25 @@ const DEMO_AGENTS: Agent[] = [
 ];
 
 export default function AgentsPage() {
-  const [agents, setAgents] = useState<Agent[]>(DEMO_AGENTS);
-  const [loading, setLoading] = useState(false);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchAgents() {
+    try {
+      const res = await fetch(`${API}/v1/admin/agents`, { cache: "no-store" });
+      const json = await res.json();
+      if (json.success) setAgents(json.data.items);
+    } catch (err) {
+      console.error("Failed to fetch agents", err);
+      setAgents(DEMO_AGENTS);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchAgents();
+  }, []);
 
   function statusBadge(s: string) {
     if (s === "active") return "badge badge-green";

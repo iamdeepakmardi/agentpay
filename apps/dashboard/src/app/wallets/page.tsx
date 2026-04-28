@@ -1,14 +1,47 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { Wallet as WalletIcon } from "lucide-react";
 
-const WALLETS = [
+interface Wallet {
+  id: string;
+  agentId: string;
+  agentName: string;
+  agentStatus: string;
+  balance: number;
+  currency: string;
+  updatedAt: string;
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
+const DEMO_WALLETS = [
   { agentName: "research-bot", walletId: "cmoixtffv0002sl0c36nts67j", balance: "9.4700", currency: "CREDITS", txCount: 2 },
   { agentName: "data-bot",     walletId: "cmoixtml90006sl0cgxleqsku", balance: "0.5300", currency: "CREDITS", txCount: 2 },
 ];
 
 export default function WalletsPage() {
-  const totalBalance = WALLETS.reduce((s, w) => s + parseFloat(w.balance), 0);
+  const [wallets, setWallets] = useState<Wallet[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchWallets() {
+    try {
+      const res = await fetch(`${API}/v1/admin/wallets`, { cache: "no-store" });
+      const json = await res.json();
+      if (json.success) setWallets(json.data);
+    } catch (err) {
+      console.error("Failed to fetch wallets", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchWallets();
+  }, []);
+
+  const totalBalance = wallets.reduce((s, w) => s + Number(w.balance), 0);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
@@ -30,21 +63,21 @@ export default function WalletsPage() {
       </div>
 
       {/* Wallet cards */}
-      <div className="grid grid-cols-2 gap-4">
-        {WALLETS.map((w) => {
-          const pct = (parseFloat(w.balance) / totalBalance) * 100;
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {wallets.map((w) => {
+          const pct = totalBalance > 0 ? (Number(w.balance) / totalBalance) * 100 : 0;
           return (
-            <div key={w.walletId} className="glass p-5">
+            <div key={w.id} className="glass p-5">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center font-bold" style={{ background: "#1e2535", color: "#10b981" }}>
                   {w.agentName[0].toUpperCase()}
                 </div>
                 <div>
                   <p className="font-semibold text-white">{w.agentName}</p>
-                  <p className="text-xs font-mono" style={{ color: "#64748b" }}>{w.walletId.slice(0, 20)}…</p>
+                  <p className="text-xs font-mono" style={{ color: "#64748b" }}>{w.id.slice(0, 20)}…</p>
                 </div>
               </div>
-              <p className="text-3xl font-bold" style={{ color: "#10b981" }}>{w.balance}</p>
+              <p className="text-3xl font-bold" style={{ color: "#10b981" }}>{Number(w.balance).toFixed(4)}</p>
               <p className="text-xs mt-0.5" style={{ color: "#64748b" }}>{w.currency}</p>
               <div className="mt-4">
                 <div className="flex justify-between text-xs mb-1" style={{ color: "#64748b" }}>
@@ -56,7 +89,7 @@ export default function WalletsPage() {
                 </div>
               </div>
               <div className="mt-3 text-xs" style={{ color: "#64748b" }}>
-                {w.txCount} transactions
+                Updated {new Date(w.updatedAt).toLocaleTimeString()}
               </div>
             </div>
           );

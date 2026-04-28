@@ -2,10 +2,12 @@
   "name": "@agentpay/webhook-worker",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tsx watch src/worker.ts",
     "build": "tsc",
-    "start": "node dist/worker.js"
+    "start": "node dist/worker.js",
+    "cron": "node dist/cron.js"
   },
   "dependencies": {
     "@agentpay/types": "workspace:*",

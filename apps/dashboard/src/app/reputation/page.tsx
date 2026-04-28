@@ -1,11 +1,25 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { Star, Shield, TrendingUp } from "lucide-react";
 
-const AGENTS = [
+interface AgentRep {
+  name: string;
+  score: number;
+  ratings: number;
+  speed: number;
+  accuracy: number;
+  honesty: number;
+  fraudRisk: number;
+}
+
+const DEMO_REPS: AgentRep[] = [
   { name: "research-bot", score: 50, ratings: 0, speed: 0, accuracy: 0, honesty: 0, fraudRisk: 0 },
   { name: "data-bot",     score: 50, ratings: 0, speed: 0, accuracy: 0, honesty: 0, fraudRisk: 0 },
 ];
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 function ScoreBar({ value, max = 10, color }: { value: number; max?: number; color: string }) {
   return (
@@ -19,6 +33,36 @@ function ScoreBar({ value, max = 10, color }: { value: number; max?: number; col
 }
 
 export default function ReputationPage() {
+  const [agents, setAgents] = useState<AgentRep[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchReputation() {
+    try {
+      const res = await fetch(`${API}/v1/admin/agents`, { cache: "no-store" });
+      const json = await res.json();
+      if (json.success) {
+        setAgents(json.data.items.map((a: any) => ({
+          name: a.name,
+          score: a.reputationScore,
+          ratings: 0, // In a real app, join with ratings
+          speed: 0,
+          accuracy: 0,
+          honesty: 0,
+          fraudRisk: 0
+        })));
+      }
+    } catch (err) {
+      console.error("Failed to fetch reputation", err);
+      setAgents(DEMO_REPS);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchReputation();
+  }, []);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
       <div>
@@ -44,8 +88,8 @@ export default function ReputationPage() {
       </div>
 
       {/* Agent scores */}
-      <div className="grid grid-cols-2 gap-4">
-        {AGENTS.map((agent) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {agents.map((agent) => (
           <div key={agent.name} className="glass p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">

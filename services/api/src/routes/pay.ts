@@ -122,7 +122,7 @@ export async function payRoutes(app: FastifyInstance) {
           status: 'completed',
           idempotencyKey,
           reference,
-          metadata,
+          metadata: metadata as any,
         },
       });
 

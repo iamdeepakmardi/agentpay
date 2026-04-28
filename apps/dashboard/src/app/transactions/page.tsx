@@ -1,5 +1,7 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { CheckCircle, ArrowRight, Clock, XCircle } from "lucide-react";
 
 interface Tx {
@@ -37,7 +39,32 @@ function statusBadge(s: string) {
   return map[s] ?? "badge badge-gray";
 }
 
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
 export default function TransactionsPage() {
+  const [txs, setTxs] = useState<Tx[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchTransactions() {
+    try {
+      const res = await fetch(`${API}/v1/admin/transactions`, { cache: "no-store" });
+      const json = await res.json();
+      if (json.success) setTxs(json.data.items);
+    } catch (err) {
+      console.error("Failed to fetch transactions", err);
+      setTxs(DEMO_TXS);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
+
+  const totalSettled = txs.reduce((sum, t) => sum + (t.status === 'completed' ? Number(t.amount) : 0), 0);
+  const avgSize = txs.length > 0 ? totalSettled / txs.length : 0;
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
       <div>
@@ -50,9 +77,9 @@ export default function TransactionsPage() {
       {/* Summary bar */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total Settled", value: "0.53", unit: "CREDITS", color: "#10b981" },
-          { label: "Transactions", value: "2",     unit: "completed", color: "#6366f1" },
-          { label: "Avg Size",     value: "0.265", unit: "CREDITS", color: "#f59e0b" },
+          { label: "Total Settled", value: totalSettled.toFixed(4), unit: "CREDITS", color: "#10b981" },
+          { label: "Transactions", value: txs.length,     unit: "completed", color: "#6366f1" },
+          { label: "Avg Size",     value: avgSize.toFixed(4), unit: "CREDITS", color: "#f59e0b" },
         ].map(({ label, value, unit, color }) => (
           <div key={label} className="glass p-4">
             <p className="text-xs mb-1" style={{ color: "#64748b" }}>{label}</p>
@@ -66,7 +93,7 @@ export default function TransactionsPage() {
       <div className="glass overflow-hidden">
         <div className="px-5 py-3 border-b flex items-center justify-between" style={{ borderColor: "#2a3347" }}>
           <p className="text-sm font-semibold text-white">All Transactions</p>
-          <span className="text-xs badge badge-green">{DEMO_TXS.length} records</span>
+          <span className="text-xs badge badge-green">{txs.length} records</span>
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -77,10 +104,10 @@ export default function TransactionsPage() {
             </tr>
           </thead>
           <tbody>
-            {DEMO_TXS.map((tx, i) => (
+            {txs.map((tx, i) => (
               <tr
                 key={tx.id}
-                style={{ borderBottom: i < DEMO_TXS.length - 1 ? "1px solid #2a3347" : "none" }}
+                style={{ borderBottom: i < txs.length - 1 ? "1px solid #2a3347" : "none" }}
               >
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-2">
@@ -97,7 +124,7 @@ export default function TransactionsPage() {
                 </td>
                 <td className="px-5 py-4">
                   <span className="font-mono font-semibold" style={{ color: "#10b981" }}>
-                    {tx.amount.toFixed(4)}
+                    {Number(tx.amount).toFixed(4)}
                   </span>
                   <span className="text-xs ml-1" style={{ color: "#64748b" }}>{tx.currency}</span>
                 </td>

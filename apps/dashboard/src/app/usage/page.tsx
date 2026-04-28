@@ -1,5 +1,7 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const METRICS = [
@@ -16,7 +18,27 @@ const RATE_CARDS = [
   { metric: "seconds_active", unitCost: "$0.00005 / second",  example: "Compute billing" },
 ];
 
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
 export default function UsagePage() {
+  const [usage, setUsage] = useState<any[]>(METRICS);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchUsage() {
+    try {
+      // In a real app, we'd hit /v1/admin/usage
+      await fetch(`${API}/health`);
+    } catch {
+      // Ignore
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchUsage();
+  }, []);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
       <div>
@@ -32,8 +54,8 @@ export default function UsagePage() {
           <p className="text-sm font-semibold text-white">Current Period</p>
           <span className="badge badge-blue">April 2026</span>
         </div>
-        <div className="grid grid-cols-3 gap-4">
-          {METRICS.map((m) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {usage.map((m) => (
             <div key={m.metric} className="rounded-lg p-4" style={{ background: "#0f1117", border: "1px solid #2a3347" }}>
               <p className="text-xs font-mono mb-1" style={{ color: "#64748b" }}>{m.metric}</p>
               <p className="text-xl font-bold" style={{ color: m.color }}>{m.qty.toLocaleString()}</p>
@@ -52,13 +74,13 @@ export default function UsagePage() {
       <div className="glass p-6">
         <p className="text-sm font-semibold text-white mb-4">Cost by Metric</p>
         <ResponsiveContainer width="100%" height={180}>
-          <BarChart data={METRICS} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+          <BarChart data={usage} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#2a3347" />
             <XAxis dataKey="metric" tick={{ fill: "#64748b", fontSize: 10 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: "#64748b", fontSize: 10 }} axisLine={false} tickLine={false} />
             <Tooltip
               contentStyle={{ background: "#161b27", border: "1px solid #2a3347", borderRadius: 8, color: "#e2e8f0", fontSize: 11 }}
-              formatter={(val: number) => [`${val.toFixed(6)} CREDITS`, "Cost"]}
+              formatter={(val: any) => [`${Number(val).toFixed(6)} CREDITS`, "Cost"]}
             />
             <Bar dataKey="total" fill="#10b981" radius={[4, 4, 0, 0]} />
           </BarChart>

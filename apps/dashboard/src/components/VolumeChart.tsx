@@ -44,7 +44,7 @@ export default function VolumeChart({ data }: VolumeChartProps) {
             color: "#e2e8f0",
             fontSize: 12,
           }}
-          formatter={(val: number) => [`${val.toFixed(4)} CREDITS`, "Volume"]}
+          formatter={(val: any) => [`${Number(val).toFixed(4)} CREDITS`, "Volume"]}
         />
         <Area
           type="monotone"

@@ -1,5 +1,7 @@
 "use client";
+export const dynamic = "force-dynamic";
 
+import { useEffect, useState } from "react";
 import { Lock, CheckCircle, Clock, AlertTriangle } from "lucide-react";
 
 interface EscrowRecord {
@@ -7,6 +9,8 @@ interface EscrowRecord {
   amount: number; status: string;
   releaseAt: string; createdAt: string;
 }
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 const DEMO_ESCROWS: EscrowRecord[] = [
   {
@@ -30,6 +34,26 @@ function statusBadge(s: string) {
 }
 
 export default function EscrowPage() {
+  const [escrows, setEscrows] = useState<EscrowRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function fetchEscrows() {
+    try {
+      const res = await fetch(`${API}/v1/admin/escrows`, { cache: "no-store" });
+      const json = await res.json();
+      if (json.success) setEscrows(json.data.items);
+    } catch (err) {
+      console.error("Failed to fetch escrows", err);
+      setEscrows(DEMO_ESCROWS);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchEscrows();
+  }, []);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
       <div>
@@ -81,7 +105,7 @@ export default function EscrowPage() {
             </tr>
           </thead>
           <tbody>
-            {DEMO_ESCROWS.map((e) => (
+            {escrows.map((e) => (
               <tr key={e.id}>
                 <td className="px-5 py-4 font-mono text-xs" style={{ color: "#64748b" }}>{e.id.slice(0, 20)}…</td>
                 <td className="px-5 py-4">
@@ -90,7 +114,7 @@ export default function EscrowPage() {
                   <span style={{ color: "#34d399" }}>{e.seller}</span>
                 </td>
                 <td className="px-5 py-4 font-mono font-semibold" style={{ color: "#10b981" }}>
-                  {e.amount.toFixed(4)} CREDITS
+                  {Number(e.amount).toFixed(4)} CREDITS
                 </td>
                 <td className="px-5 py-4"><span className={statusBadge(e.status)}>{e.status}</span></td>
                 <td className="px-5 py-4 text-xs" style={{ color: "#64748b" }}>
@@ -106,7 +130,7 @@ export default function EscrowPage() {
       </div>
 
       {/* API reference */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[
           { method: "POST", path: "/v1/escrow/create",   desc: "Create escrow between two agents" },
           { method: "POST", path: "/v1/escrow/:id/fund", desc: "Lock buyer funds" },

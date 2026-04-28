@@ -1,6 +1,6 @@
 import { Worker } from 'bullmq';
 import { PrismaClient } from '@prisma/client';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import crypto from 'crypto';
 
 const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
