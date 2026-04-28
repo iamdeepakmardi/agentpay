@@ -1,0 +1,93 @@
+version: '3.9'
+
+services:
+  # ── PostgreSQL ────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentpay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agentpay
+      POSTGRES_USER: agentpay
+      POSTGRES_PASSWORD: agentpay_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agentpay']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ─────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: agentpay-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── API ───────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: agentpay-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://agentpay:agentpay_dev@postgres:5432/agentpay
+      REDIS_URL: redis://redis:6379
+      PORT: 3001
+      NODE_ENV: production
+      LOG_LEVEL: info
+    ports:
+      - '3001:3001'
+
+  # ── Webhook Worker ────────────────────────────────────────────
+  webhook-worker:
+    build:
+      context: .
+      dockerfile: services/webhook-worker/Dockerfile
+    container_name: agentpay-webhook-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://agentpay:agentpay_dev@postgres:5432/agentpay
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+
+  # ── Dashboard ─────────────────────────────────────────────────
+  dashboard:
+    build:
+      context: apps/dashboard
+      dockerfile: Dockerfile
+    container_name: agentpay-dashboard
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      PORT: 3000
+    ports:
+      - '3000:3000'
+
+volumes:
+  postgres_data:
+  redis_data:

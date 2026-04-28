@@ -1,0 +1,309 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum AgentStatus {
+  active
+  suspended
+  deleted
+}
+
+enum LedgerEntryType {
+  debit
+  credit
+}
+
+enum TransactionStatus {
+  pending
+  completed
+  failed
+  reversed
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  paid
+  void
+}
+
+enum EscrowStatus {
+  created
+  funded
+  work_submitted
+  released
+  disputed
+  refunded
+}
+
+// ─────────────────────────────────────────────────────────────
+// Agent Identity
+// ─────────────────────────────────────────────────────────────
+
+model Agent {
+  id             String      @id @default(cuid())
+  ownerId        String
+  name           String
+  publicKey      String?
+  apiKeyHash     String      @unique
+  reputationScore Decimal   @default(50) @db.Decimal(5, 2)
+  status         AgentStatus @default(active)
+  metadata       Json        @default("{}")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  wallet          Wallet?
+  apiKeys         ApiKey[]
+  ratingsGiven    Rating[]   @relation("RaterAgent")
+  ratingsReceived Rating[]   @relation("RatedAgent")
+  usageEvents     UsageEvent[]
+  invoices        Invoice[]
+  webhookEndpoints WebhookEndpoint[]
+  escrowsAsBuyer  Escrow[]   @relation("EscrowBuyer")
+  escrowsAsSeller Escrow[]   @relation("EscrowSeller")
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  agentId   String
+  keyHash   String   @unique
+  name      String   @default("default")
+  lastUsed  DateTime?
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  agent Agent @relation(fields: [agentId], references: [id])
+
+  @@index([agentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Wallets & Ledger (Double-Entry)
+// ─────────────────────────────────────────────────────────────
+
+model Wallet {
+  id        String   @id @default(cuid())
+  agentId   String   @unique
+  balance   Decimal  @default(0) @db.Decimal(18, 8)
+  currency  String   @default("CREDITS")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agent          Agent          @relation(fields: [agentId], references: [id])
+  ledgerEntries  LedgerEntry[]
+  outgoing       Transaction[]  @relation("FromWallet")
+  incoming       Transaction[]  @relation("ToWallet")
+
+  @@index([agentId])
+}
+
+model LedgerEntry {
+  id            String          @id @default(cuid())
+  walletId      String
+  transactionId String
+  entryType     LedgerEntryType
+  amount        Decimal         @db.Decimal(18, 8)
+  balanceAfter  Decimal         @db.Decimal(18, 8)
+  description   String
+  createdAt     DateTime        @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+
+  // Never UPDATE ledger entries — append only
+  @@index([walletId])
+  @@index([transactionId])
+  @@index([createdAt])
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  fromWalletId    String?
+  toWalletId      String?
+  amount          Decimal           @db.Decimal(18, 8)
+  currency        String            @default("CREDITS")
+  status          TransactionStatus @default(pending)
+  idempotencyKey  String            @unique
+  reference       String?
+  metadata        Json              @default("{}")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  fromWallet Wallet? @relation("FromWallet", fields: [fromWalletId], references: [id])
+  toWallet   Wallet? @relation("ToWallet", fields: [toWalletId], references: [id])
+  escrow     Escrow?
+
+  @@index([fromWalletId])
+  @@index([toWalletId])
+  @@index([status])
+  @@index([idempotencyKey])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Invoices & Quotes
+// ─────────────────────────────────────────────────────────────
+
+model Invoice {
+  id          String        @id @default(cuid())
+  agentId     String
+  periodStart DateTime
+  periodEnd   DateTime
+  lineItems   Json          // InvoiceLineItem[]
+  total       Decimal       @db.Decimal(18, 8)
+  status      InvoiceStatus @default(draft)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  agent Agent @relation(fields: [agentId], references: [id])
+
+  @@index([agentId])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Escrow
+// ─────────────────────────────────────────────────────────────
+
+model Escrow {
+  id             String       @id @default(cuid())
+  buyerAgentId   String
+  sellerAgentId  String
+  amount         Decimal      @db.Decimal(18, 8)
+  status         EscrowStatus @default(created)
+  releaseAt      DateTime?    // auto-release timestamp
+  disputeReason  String?
+  transactionId  String?      @unique
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  buyerAgent  Agent        @relation("EscrowBuyer",  fields: [buyerAgentId],  references: [id])
+  sellerAgent Agent        @relation("EscrowSeller", fields: [sellerAgentId], references: [id])
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@index([buyerAgentId])
+  @@index([sellerAgentId])
+  @@index([status])
+  @@index([releaseAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Usage / Metered Billing
+// ─────────────────────────────────────────────────────────────
+
+model UsageEvent {
+  id        String   @id @default(cuid())
+  agentId   String
+  metric    String   // tokens_used | api_calls | etc.
+  quantity  Decimal  @db.Decimal(18, 4)
+  unitCost  Decimal  @db.Decimal(18, 8)
+  totalCost Decimal  @db.Decimal(18, 8)
+  reference String?
+  createdAt DateTime @default(now())
+
+  agent Agent @relation(fields: [agentId], references: [id])
+
+  @@index([agentId])
+  @@index([metric])
+  @@index([createdAt])
+}
+
+// Rate cards per seller agent
+model RateCard {
+  id          String   @id @default(cuid())
+  agentId     String
+  metric      String
+  unitCost    Decimal  @db.Decimal(18, 8)
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([agentId, metric])
+  @@index([agentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Webhooks
+// ─────────────────────────────────────────────────────────────
+
+model WebhookEndpoint {
+  id        String   @id @default(cuid())
+  agentId   String
+  url       String
+  secretHash String  // HMAC signing secret (hashed at rest)
+  events    String[] // WebhookEventType[]
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agent         Agent             @relation(fields: [agentId], references: [id])
+  deliveries    WebhookDelivery[]
+
+  @@index([agentId])
+}
+
+model WebhookDelivery {
+  id              String   @id @default(cuid())
+  endpointId      String
+  eventType       String
+  payload         Json
+  status          String   @default("pending") // pending | delivered | failed
+  httpStatus      Int?
+  attempts        Int      @default(0)
+  lastAttemptAt   DateTime?
+  nextRetryAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  endpoint WebhookEndpoint @relation(fields: [endpointId], references: [id])
+
+  @@index([endpointId])
+  @@index([status])
+  @@index([nextRetryAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Reputation
+// ─────────────────────────────────────────────────────────────
+
+model Rating {
+  id             String   @id @default(cuid())
+  raterAgentId   String
+  ratedAgentId   String
+  transactionId  String
+  speedScore     Int      // 1-10
+  accuracyScore  Int      // 1-10
+  honestyScore   Int      // 1-10
+  fraudRisk      Int      // 0-10 (lower = safer)
+  createdAt      DateTime @default(now())
+
+  raterAgent Agent @relation("RaterAgent", fields: [raterAgentId], references: [id])
+  ratedAgent Agent @relation("RatedAgent", fields: [ratedAgentId], references: [id])
+
+  @@unique([raterAgentId, transactionId]) // one rating per transaction
+  @@index([ratedAgentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Idempotency Keys (for safe replay protection)
+// ─────────────────────────────────────────────────────────────
+
+model IdempotencyKey {
+  key        String   @id
+  response   Json
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime // 24h TTL
+
+  @@index([expiresAt])
+}
