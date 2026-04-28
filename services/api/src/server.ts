@@ -10,6 +10,7 @@ import { usageRoutes } from './routes/usage.js';
 import { invoiceRoutes } from './routes/invoices.js';
 import { webhookRoutes } from './routes/webhooks.js';
 import { ratingRoutes } from './routes/ratings.js';
+import { statsRoutes } from './routes/stats.js';
 import { redis } from './db/redis.js';
 
 const PORT = parseInt(process.env.PORT ?? '3001', 10);
@@ -58,6 +59,7 @@ export async function buildApp() {
   await app.register(invoiceRoutes,{ prefix: '/v1/invoices' });
   await app.register(webhookRoutes,{ prefix: '/v1/webhooks' });
   await app.register(ratingRoutes, { prefix: '/v1/ratings'  });
+  await app.register(statsRoutes,  { prefix: '/v1'          });
 
   // ── Global Error Handler ─────────────────────────────────────
   app.setErrorHandler((error, _req, reply) => {
