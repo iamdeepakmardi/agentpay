@@ -1,7 +1,7 @@
-import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { requireApiKey } from '../middleware/auth.js';
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { prisma } from "../db/prisma.js";
+import { requireApiKey } from "../middleware/auth.js";
 
 const ReportSchema = z.object({
   metric: z.string().min(1),
@@ -11,9 +11,15 @@ const ReportSchema = z.object({
 
 export async function usageRoutes(app: FastifyInstance) {
   // POST /v1/usage/report
-  app.post('/report', { preHandler: requireApiKey }, async (req, reply) => {
+  app.post("/report", { preHandler: requireApiKey }, async (req, reply) => {
     const body = ReportSchema.safeParse(req.body);
-    if (!body.success) return reply.status(400).send({ success: false, error: { code: 'VALIDATION_ERROR', message: body.error.message } });
+    if (!body.success)
+      return reply
+        .status(400)
+        .send({
+          success: false,
+          error: { code: "VALIDATION_ERROR", message: body.error.message },
+        });
 
     const { metric, quantity, reference } = body.data;
 
@@ -67,14 +73,16 @@ export async function usageRoutes(app: FastifyInstance) {
   });
 
   // GET /v1/usage/summary — current period summary
-  app.get('/summary', { preHandler: requireApiKey }, async (req, reply) => {
+  app.get("/summary", { preHandler: requireApiKey }, async (req, reply) => {
     const now = new Date();
     const periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
     const [events, byMetric] = await Promise.all([
-      prisma.usageEvent.count({ where: { agentId: req.agentId, createdAt: { gte: periodStart } } }),
+      prisma.usageEvent.count({
+        where: { agentId: req.agentId, createdAt: { gte: periodStart } },
+      }),
       prisma.usageEvent.groupBy({
-        by: ['metric'],
+        by: ["metric"],
         where: { agentId: req.agentId, createdAt: { gte: periodStart } },
         _sum: { quantity: true, totalCost: true },
       }),

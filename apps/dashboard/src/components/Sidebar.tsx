@@ -15,14 +15,14 @@ import {
 } from "lucide-react";
 
 const navItems = [
-  { href: "/",             label: "Overview",      icon: LayoutDashboard },
-  { href: "/agents",       label: "Agents",        icon: Users           },
-  { href: "/wallets",      label: "Wallets",       icon: Wallet          },
-  { href: "/transactions", label: "Transactions",  icon: ArrowLeftRight  },
-  { href: "/escrow",       label: "Escrow",        icon: Lock            },
-  { href: "/usage",        label: "Usage Billing", icon: BarChart3       },
-  { href: "/webhooks",     label: "Webhooks",      icon: Webhook         },
-  { href: "/reputation",   label: "Reputation",    icon: Star            },
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/agents", label: "Agents", icon: Users },
+  { href: "/wallets", label: "Wallets", icon: Wallet },
+  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/escrow", label: "Escrow", icon: Lock },
+  { href: "/usage", label: "Usage Billing", icon: BarChart3 },
+  { href: "/webhooks", label: "Webhooks", icon: Webhook },
+  { href: "/reputation", label: "Reputation", icon: Star },
 ];
 
 export default function Sidebar() {
@@ -38,7 +38,10 @@ export default function Sidebar() {
       }}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b" style={{ borderColor: "#2a3347" }}>
+      <div
+        className="flex items-center gap-3 px-6 py-5 border-b"
+        style={{ borderColor: "#2a3347" }}
+      >
         <div
           className="w-8 h-8 rounded-lg flex items-center justify-center"
           style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}
@@ -46,8 +49,12 @@ export default function Sidebar() {
           <Zap size={16} className="text-white" />
         </div>
         <div>
-          <p className="text-sm font-bold text-white tracking-tight">AgentPay</p>
-          <p className="text-xs" style={{ color: "#64748b" }}>Payment Rails</p>
+          <p className="text-sm font-bold text-white tracking-tight">
+            AgentPay
+          </p>
+          <p className="text-xs" style={{ color: "#64748b" }}>
+            Payment Rails
+          </p>
         </div>
       </div>
 
@@ -63,7 +70,9 @@ export default function Sidebar() {
               style={{
                 background: active ? "rgba(16,185,129,0.12)" : "transparent",
                 color: active ? "#10b981" : "#94a3b8",
-                border: active ? "1px solid rgba(16,185,129,0.2)" : "1px solid transparent",
+                border: active
+                  ? "1px solid rgba(16,185,129,0.2)"
+                  : "1px solid transparent",
               }}
             >
               <Icon size={16} />

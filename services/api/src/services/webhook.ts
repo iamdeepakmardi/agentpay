@@ -1,13 +1,13 @@
-import { Queue } from 'bullmq';
-import { redis } from '../db/redis.js';
-import type { WebhookEventType } from '@agentpay/types';
+import { Queue } from "bullmq";
+import { redis } from "../db/redis.js";
+import type { WebhookEventType } from "@agentpay/types";
 
-const webhookQueue = new Queue('webhooks', {
+const webhookQueue = new Queue("webhooks", {
   connection: redis,
   defaultJobOptions: {
     attempts: 5,
     backoff: {
-      type: 'exponential',
+      type: "exponential",
       delay: 5_000, // 5s → 10s → 20s → 40s → 80s
     },
     removeOnComplete: 100,

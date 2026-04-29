@@ -3,8 +3,14 @@ export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
 import {
-  Users, Wallet, ArrowLeftRight, Lock,
-  TrendingUp, RefreshCw, CheckCircle, Clock
+  Users,
+  Wallet,
+  ArrowLeftRight,
+  Lock,
+  TrendingUp,
+  RefreshCw,
+  CheckCircle,
+  Clock,
 } from "lucide-react";
 import VolumeChart from "@/components/VolumeChart";
 
@@ -15,9 +21,13 @@ interface Stats {
   totalVolume: number;
   openEscrows: number;
   recentTransactions: {
-    id: string; from: string; to: string;
-    amount: number; currency: string;
-    status: string; reference: string | null;
+    id: string;
+    from: string;
+    to: string;
+    amount: number;
+    currency: string;
+    status: string;
+    reference: string | null;
     createdAt: string;
   }[];
   txByDay: { day: string; volume: number; count: number }[];
@@ -26,7 +36,11 @@ interface Stats {
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 function StatCard({
-  label, value, sub, icon: Icon, color,
+  label,
+  value,
+  sub,
+  icon: Icon,
+  color,
 }: {
   label: string;
   value: string | number;
@@ -41,9 +55,15 @@ function StatCard({
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-medium mb-1" style={{ color: "#64748b" }}>{label}</p>
+          <p className="text-xs font-medium mb-1" style={{ color: "#64748b" }}>
+            {label}
+          </p>
           <p className="text-2xl font-bold text-white">{value}</p>
-          {sub && <p className="text-xs mt-1" style={{ color: "#64748b" }}>{sub}</p>}
+          {sub && (
+            <p className="text-xs mt-1" style={{ color: "#64748b" }}>
+              {sub}
+            </p>
+          )}
         </div>
         <div
           className="w-10 h-10 rounded-lg flex items-center justify-center"
@@ -86,19 +106,27 @@ export default function OverviewPage() {
         openEscrows: 0,
         recentTransactions: [
           {
-            id: "txn_001", from: "research-bot", to: "data-bot",
-            amount: 0.50, currency: "CREDITS", status: "completed",
-            reference: "Escrow release", createdAt: new Date().toISOString()
+            id: "txn_001",
+            from: "research-bot",
+            to: "data-bot",
+            amount: 0.5,
+            currency: "CREDITS",
+            status: "completed",
+            reference: "Escrow release",
+            createdAt: new Date().toISOString(),
           },
           {
-            id: "txn_002", from: "research-bot", to: "data-bot",
-            amount: 0.03, currency: "CREDITS", status: "completed",
-            reference: "web-scrape-job-001", createdAt: new Date().toISOString()
+            id: "txn_002",
+            from: "research-bot",
+            to: "data-bot",
+            amount: 0.03,
+            currency: "CREDITS",
+            status: "completed",
+            reference: "web-scrape-job-001",
+            createdAt: new Date().toISOString(),
           },
         ],
-        txByDay: [
-          { day: "Mon Apr 28", volume: 0.53, count: 2 },
-        ],
+        txByDay: [{ day: "Mon Apr 28", volume: 0.53, count: 2 }],
       });
     } finally {
       setLoading(false);
@@ -123,9 +151,16 @@ export default function OverviewPage() {
           </p>
         </div>
         <button
-          onClick={() => { setLoading(true); fetchStats(); }}
+          onClick={() => {
+            setLoading(true);
+            fetchStats();
+          }}
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
-          style={{ background: "#1e2535", color: "#94a3b8", border: "1px solid #2a3347" }}
+          style={{
+            background: "#1e2535",
+            color: "#94a3b8",
+            border: "1px solid #2a3347",
+          }}
         >
           <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -167,13 +202,20 @@ export default function OverviewPage() {
       {/* Volume chart */}
       <div className="glass p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-white">Settlement Volume — Last 7 Days</h2>
-          <span className="text-xs" style={{ color: "#64748b" }}>CREDITS</span>
+          <h2 className="text-sm font-semibold text-white">
+            Settlement Volume — Last 7 Days
+          </h2>
+          <span className="text-xs" style={{ color: "#64748b" }}>
+            CREDITS
+          </span>
         </div>
         {stats?.txByDay && stats.txByDay.length > 0 ? (
           <VolumeChart data={stats.txByDay} />
         ) : (
-          <div className="h-48 flex items-center justify-center" style={{ color: "#64748b" }}>
+          <div
+            className="h-48 flex items-center justify-center"
+            style={{ color: "#64748b" }}
+          >
             <p className="text-sm">No transaction data yet</p>
           </div>
         )}
@@ -182,7 +224,9 @@ export default function OverviewPage() {
       {/* Recent Transactions */}
       <div className="glass p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-white">Recent Transactions</h2>
+          <h2 className="text-sm font-semibold text-white">
+            Recent Transactions
+          </h2>
           <span className="text-xs" style={{ color: "#64748b" }}>
             Updated {lastRefresh.toLocaleTimeString()}
           </span>
@@ -191,7 +235,11 @@ export default function OverviewPage() {
         {loading && !stats ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 rounded-lg animate-pulse" style={{ background: "#1e2535" }} />
+              <div
+                key={i}
+                className="h-12 rounded-lg animate-pulse"
+                style={{ background: "#1e2535" }}
+              />
             ))}
           </div>
         ) : stats?.recentTransactions.length === 0 ? (
@@ -215,7 +263,13 @@ export default function OverviewPage() {
                       <span style={{ color: "#34d399" }}>{tx.to}</span>
                     </p>
                     {tx.reference && (
-                      <p className="text-xs mt-0.5" style={{ color: "#64748b", fontFamily: "JetBrains Mono" }}>
+                      <p
+                        className="text-xs mt-0.5"
+                        style={{
+                          color: "#64748b",
+                          fontFamily: "JetBrains Mono",
+                        }}
+                      >
                         {tx.reference}
                       </p>
                     )}
@@ -223,7 +277,10 @@ export default function OverviewPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={statusBadge(tx.status)}>{tx.status}</span>
-                  <span className="text-sm font-mono font-semibold" style={{ color: "#10b981" }}>
+                  <span
+                    className="text-sm font-mono font-semibold"
+                    style={{ color: "#10b981" }}
+                  >
                     +{tx.amount.toFixed(4)}
                   </span>
                   <span className="text-xs" style={{ color: "#64748b" }}>
@@ -239,15 +296,21 @@ export default function OverviewPage() {
       {/* Quick-start hint */}
       <div
         className="rounded-xl p-5 border"
-        style={{ background: "rgba(16,185,129,0.05)", borderColor: "rgba(16,185,129,0.2)" }}
+        style={{
+          background: "rgba(16,185,129,0.05)",
+          borderColor: "rgba(16,185,129,0.2)",
+        }}
       >
         <div className="flex items-start gap-3">
           <Clock size={16} color="#10b981" className="mt-0.5 shrink-0" />
           <div>
-            <p className="text-sm font-semibold" style={{ color: "#10b981" }}>Demo mode active</p>
+            <p className="text-sm font-semibold" style={{ color: "#10b981" }}>
+              Demo mode active
+            </p>
             <p className="text-xs mt-1" style={{ color: "#94a3b8" }}>
-              Two demo agents (research-bot, data-bot) have been registered and a payment + escrow flow completed.
-              Check <strong>Wallets</strong> and <strong>Transactions</strong> to see the ledger.
+              Two demo agents (research-bot, data-bot) have been registered and
+              a payment + escrow flow completed. Check <strong>Wallets</strong>{" "}
+              and <strong>Transactions</strong> to see the ledger.
             </p>
           </div>
         </div>

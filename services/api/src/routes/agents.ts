@@ -1,8 +1,8 @@
-import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { generateApiKey } from '../middleware/crypto.js';
-import { requireApiKey } from '../middleware/auth.js';
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { prisma } from "../db/prisma.js";
+import { generateApiKey } from "../middleware/crypto.js";
+import { requireApiKey } from "../middleware/auth.js";
 
 const RegisterSchema = z.object({
   name: z.string().min(1).max(100),
@@ -12,12 +12,12 @@ const RegisterSchema = z.object({
 
 export async function agentRoutes(app: FastifyInstance) {
   // POST /v1/agents/register
-  app.post('/register', async (req, reply) => {
+  app.post("/register", async (req, reply) => {
     const body = RegisterSchema.safeParse(req.body);
     if (!body.success) {
       return reply.status(400).send({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: body.error.message },
+        error: { code: "VALIDATION_ERROR", message: body.error.message },
       });
     }
 
@@ -32,8 +32,8 @@ export async function agentRoutes(app: FastifyInstance) {
           ownerId,
           apiKeyHash: hash,
           metadata: metadata as any,
-          wallet: { create: { currency: 'CREDITS' } },
-          apiKeys: { create: { keyHash: hash, name: 'default' } },
+          wallet: { create: { currency: "CREDITS" } },
+          apiKeys: { create: { keyHash: hash, name: "default" } },
         },
         include: { wallet: true },
       });
@@ -54,13 +54,19 @@ export async function agentRoutes(app: FastifyInstance) {
   });
 
   // GET /v1/agents/me — get own agent profile
-  app.get('/me', { preHandler: requireApiKey }, async (req, reply) => {
+  app.get("/me", { preHandler: requireApiKey }, async (req, reply) => {
     const agent = await prisma.agent.findUnique({
       where: { id: req.agentId },
       include: { wallet: true },
     });
 
-    if (!agent) return reply.status(404).send({ success: false, error: { code: 'NOT_FOUND', message: 'Agent not found' } });
+    if (!agent)
+      return reply
+        .status(404)
+        .send({
+          success: false,
+          error: { code: "NOT_FOUND", message: "Agent not found" },
+        });
 
     return reply.send({
       success: true,
@@ -79,11 +85,16 @@ export async function agentRoutes(app: FastifyInstance) {
   });
 
   // GET /v1/agents/:id — public profile (no auth)
-  app.get('/:id', async (req, reply) => {
+  app.get("/:id", async (req, reply) => {
     const { id } = req.params as { id: string };
     const agent = await prisma.agent.findUnique({ where: { id } });
-    if (!agent || agent.status === 'deleted') {
-      return reply.status(404).send({ success: false, error: { code: 'NOT_FOUND', message: 'Agent not found' } });
+    if (!agent || agent.status === "deleted") {
+      return reply
+        .status(404)
+        .send({
+          success: false,
+          error: { code: "NOT_FOUND", message: "Agent not found" },
+        });
     }
 
     return reply.send({

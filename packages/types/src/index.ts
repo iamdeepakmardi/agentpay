@@ -2,7 +2,7 @@
 // Agent Identity
 // ─────────────────────────────────────────────
 
-export type AgentStatus = 'active' | 'suspended' | 'deleted';
+export type AgentStatus = "active" | "suspended" | "deleted";
 
 export interface Agent {
   id: string;
@@ -39,7 +39,7 @@ export interface Wallet {
   createdAt: string;
 }
 
-export type LedgerEntryType = 'debit' | 'credit';
+export type LedgerEntryType = "debit" | "credit";
 
 export interface LedgerEntry {
   id: string;
@@ -56,7 +56,7 @@ export interface LedgerEntry {
 // Transactions
 // ─────────────────────────────────────────────
 
-export type TransactionStatus = 'pending' | 'completed' | 'failed' | 'reversed';
+export type TransactionStatus = "pending" | "completed" | "failed" | "reversed";
 
 export interface Transaction {
   id: string;
@@ -91,7 +91,7 @@ export interface PayResponse {
 // Invoices & Quotes
 // ─────────────────────────────────────────────
 
-export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void';
+export type InvoiceStatus = "draft" | "issued" | "paid" | "void";
 
 export interface InvoiceLineItem {
   description: string;
@@ -132,12 +132,12 @@ export interface QuoteResponse {
 // ─────────────────────────────────────────────
 
 export type EscrowStatus =
-  | 'created'
-  | 'funded'
-  | 'work_submitted'
-  | 'released'
-  | 'disputed'
-  | 'refunded';
+  | "created"
+  | "funded"
+  | "work_submitted"
+  | "released"
+  | "disputed"
+  | "refunded";
 
 export interface Escrow {
   id: string;
@@ -162,11 +162,11 @@ export interface EscrowCreateRequest {
 // ─────────────────────────────────────────────
 
 export type UsageMetric =
-  | 'tokens_used'
-  | 'api_calls'
-  | 'rows_processed'
-  | 'seconds_active'
-  | 'images_generated'
+  | "tokens_used"
+  | "api_calls"
+  | "rows_processed"
+  | "seconds_active"
+  | "images_generated"
   | string; // extensible
 
 export interface UsageEvent {
@@ -197,15 +197,15 @@ export interface UsageReportResponse {
 // ─────────────────────────────────────────────
 
 export type WebhookEventType =
-  | 'payment.completed'
-  | 'payment.failed'
-  | 'escrow.funded'
-  | 'escrow.released'
-  | 'escrow.disputed'
-  | 'wallet.low_balance'
-  | 'invoice.created'
-  | 'invoice.paid'
-  | 'usage.threshold_reached';
+  | "payment.completed"
+  | "payment.failed"
+  | "escrow.funded"
+  | "escrow.released"
+  | "escrow.disputed"
+  | "wallet.low_balance"
+  | "invoice.created"
+  | "invoice.paid"
+  | "usage.threshold_reached";
 
 export interface WebhookEndpoint {
   id: string;

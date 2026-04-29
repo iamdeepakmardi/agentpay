@@ -23,6 +23,13 @@
   "devDependencies": {
     "typescript": "^5.6.3"
   },
-  "keywords": ["agentpay", "ai-agents", "payments", "billing", "escrow", "metered-billing"],
+  "keywords": [
+    "agentpay",
+    "ai-agents",
+    "payments",
+    "billing",
+    "escrow",
+    "metered-billing"
+  ],
   "license": "MIT"
 }

@@ -8,7 +8,5 @@
     "resolveJsonModule": true
   },
   "include": ["src"],
-  "references": [
-    { "path": "../../packages/types" }
-  ]
+  "references": [{ "path": "../../packages/types" }]
 }

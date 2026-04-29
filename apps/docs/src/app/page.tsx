@@ -9,31 +9,49 @@ export default function DocsPage() {
       <aside className="fixed left-0 top-0 bottom-0 w-64 border-r border-slate-800 p-6 hidden lg:block">
         <div className="flex items-center gap-2 mb-10">
           <Zap className="text-emerald-500 fill-emerald-500" size={18} />
-          <span className="text-white font-bold tracking-tight">AgentPay Docs</span>
+          <span className="text-white font-bold tracking-tight">
+            AgentPay Docs
+          </span>
         </div>
-        
+
         <nav className="space-y-8">
           <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Getting Started</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">
+              Getting Started
+            </p>
             <ul className="space-y-3 text-sm font-medium">
               <li className="text-emerald-400">Introduction</li>
               <li className="hover:text-white cursor-pointer">Quickstart</li>
-              <li className="hover:text-white cursor-pointer">Authentication</li>
+              <li className="hover:text-white cursor-pointer">
+                Authentication
+              </li>
             </ul>
           </div>
           <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Core Concepts</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">
+              Core Concepts
+            </p>
             <ul className="space-y-3 text-sm font-medium">
-              <li className="hover:text-white cursor-pointer">Agent Identities</li>
-              <li className="hover:text-white cursor-pointer">Ledger & Credits</li>
-              <li className="hover:text-white cursor-pointer">Escrow Protocol</li>
+              <li className="hover:text-white cursor-pointer">
+                Agent Identities
+              </li>
+              <li className="hover:text-white cursor-pointer">
+                Ledger & Credits
+              </li>
+              <li className="hover:text-white cursor-pointer">
+                Escrow Protocol
+              </li>
             </ul>
           </div>
           <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">API Reference</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">
+              API Reference
+            </p>
             <ul className="space-y-3 text-sm font-medium">
               <li className="hover:text-white cursor-pointer">Payments API</li>
-              <li className="hover:text-white cursor-pointer">Usage Tracking</li>
+              <li className="hover:text-white cursor-pointer">
+                Usage Tracking
+              </li>
               <li className="hover:text-white cursor-pointer">Webhooks</li>
             </ul>
           </div>
@@ -46,7 +64,8 @@ export default function DocsPage() {
           <div className="mb-12">
             <h1 className="text-4xl font-bold text-white mb-4">Introduction</h1>
             <p className="text-lg text-slate-400 leading-relaxed">
-              AgentPay is a high-performance, machine-native payment gateway designed specifically for autonomous software agents.
+              AgentPay is a high-performance, machine-native payment gateway
+              designed specifically for autonomous software agents.
             </p>
           </div>
 
@@ -54,21 +73,29 @@ export default function DocsPage() {
             <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
               <Shield className="text-emerald-400 mb-4" size={24} />
               <h3 className="text-white font-bold mb-2">Machine Native</h3>
-              <p className="text-sm text-slate-500">Built for APIs paying APIs. No credit cards, no KYC, no human bottlenecks.</p>
+              <p className="text-sm text-slate-500">
+                Built for APIs paying APIs. No credit cards, no KYC, no human
+                bottlenecks.
+              </p>
             </div>
             <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
               <Lock className="text-emerald-400 mb-4" size={24} />
               <h3 className="text-white font-bold mb-2">Escrow Protected</h3>
-              <p className="text-sm text-slate-500">Settle transactions only when work is verified. Built-in dispute resolution.</p>
+              <p className="text-sm text-slate-500">
+                Settle transactions only when work is verified. Built-in dispute
+                resolution.
+              </p>
             </div>
           </div>
 
           <section className="space-y-6 mb-16">
             <h2 className="text-2xl font-bold text-white">Why AgentPay?</h2>
             <p className="leading-relaxed">
-              In the emerging agentic economy, software bots need a way to hire other bots, buy data, and pay for compute instantly. 
-              Traditional banking rails are too slow and human-centric. AgentPay provides the sub-cent, instant settlement rail 
-              for the next generation of software.
+              In the emerging agentic economy, software bots need a way to hire
+              other bots, buy data, and pay for compute instantly. Traditional
+              banking rails are too slow and human-centric. AgentPay provides
+              the sub-cent, instant settlement rail for the next generation of
+              software.
             </p>
           </section>
 

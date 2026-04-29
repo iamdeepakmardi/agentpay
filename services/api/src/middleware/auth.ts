@@ -1,8 +1,8 @@
-import type { FastifyRequest, FastifyReply } from 'fastify';
-import { prisma } from '../db/prisma.js';
-import { hashApiKey } from './crypto.js';
+import type { FastifyRequest, FastifyReply } from "fastify";
+import { prisma } from "../db/prisma.js";
+import { hashApiKey } from "./crypto.js";
 
-declare module 'fastify' {
+declare module "fastify" {
   interface FastifyRequest {
     agentId: string;
     walletId: string;
@@ -22,12 +22,12 @@ export async function requireApiKey(
 ): Promise<void> {
   const rawKey =
     extractBearerToken(req.headers.authorization) ??
-    (req.headers['x-api-key'] as string | undefined);
+    (req.headers["x-api-key"] as string | undefined);
 
   if (!rawKey) {
     return reply.status(401).send({
       success: false,
-      error: { code: 'MISSING_API_KEY', message: 'API key required' },
+      error: { code: "MISSING_API_KEY", message: "API key required" },
     });
   }
 
@@ -42,10 +42,10 @@ export async function requireApiKey(
     },
   });
 
-  if (!apiKey || apiKey.revokedAt || apiKey.agent.status !== 'active') {
+  if (!apiKey || apiKey.revokedAt || apiKey.agent.status !== "active") {
     return reply.status(401).send({
       success: false,
-      error: { code: 'INVALID_API_KEY', message: 'Invalid or revoked API key' },
+      error: { code: "INVALID_API_KEY", message: "Invalid or revoked API key" },
     });
   }
 
@@ -59,6 +59,6 @@ export async function requireApiKey(
 }
 
 function extractBearerToken(header?: string): string | undefined {
-  if (!header?.startsWith('Bearer ')) return undefined;
+  if (!header?.startsWith("Bearer ")) return undefined;
   return header.slice(7).trim() || undefined;
 }

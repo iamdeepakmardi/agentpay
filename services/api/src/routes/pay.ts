@@ -1,13 +1,13 @@
-import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { requireApiKey } from '../middleware/auth.js';
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { prisma } from "../db/prisma.js";
+import { requireApiKey } from "../middleware/auth.js";
 import {
   getIdempotencyResponse,
   setIdempotencyResponse,
   invalidateBalanceCache,
-} from '../db/redis.js';
-import { enqueueWebhook } from '../services/webhook.js';
+} from "../db/redis.js";
+import { enqueueWebhook } from "../services/webhook.js";
 
 const PaySchema = z.object({
   toAgent: z.string().min(1),
@@ -25,13 +25,18 @@ export async function payRoutes(app: FastifyInstance) {
    * 2. Atomic        (both ledger entries or none)
    * 3. Consistent    (no negative balances)
    */
-  app.post('/pay', { preHandler: requireApiKey }, async (req, reply) => {
-    const idempotencyKey = req.headers['x-idempotency-key'] as string | undefined;
+  app.post("/pay", { preHandler: requireApiKey }, async (req, reply) => {
+    const idempotencyKey = req.headers["x-idempotency-key"] as
+      | string
+      | undefined;
 
     if (!idempotencyKey) {
       return reply.status(400).send({
         success: false,
-        error: { code: 'MISSING_IDEMPOTENCY_KEY', message: 'X-Idempotency-Key header is required' },
+        error: {
+          code: "MISSING_IDEMPOTENCY_KEY",
+          message: "X-Idempotency-Key header is required",
+        },
       });
     }
 
@@ -45,7 +50,7 @@ export async function payRoutes(app: FastifyInstance) {
     if (!body.success) {
       return reply.status(400).send({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: body.error.message },
+        error: { code: "VALIDATION_ERROR", message: body.error.message },
       });
     }
 
@@ -57,7 +62,7 @@ export async function payRoutes(app: FastifyInstance) {
     if (toAgent === fromAgentId) {
       return reply.status(400).send({
         success: false,
-        error: { code: 'SELF_PAYMENT', message: 'Cannot pay yourself' },
+        error: { code: "SELF_PAYMENT", message: "Cannot pay yourself" },
       });
     }
 
@@ -67,10 +72,17 @@ export async function payRoutes(app: FastifyInstance) {
       include: { wallet: true },
     });
 
-    if (!toAgentRecord || toAgentRecord.status !== 'active' || !toAgentRecord.wallet) {
+    if (
+      !toAgentRecord ||
+      toAgentRecord.status !== "active" ||
+      !toAgentRecord.wallet
+    ) {
       return reply.status(404).send({
         success: false,
-        error: { code: 'AGENT_NOT_FOUND', message: 'Destination agent not found or inactive' },
+        error: {
+          code: "AGENT_NOT_FOUND",
+          message: "Destination agent not found or inactive",
+        },
       });
     }
 
@@ -87,8 +99,8 @@ export async function payRoutes(app: FastifyInstance) {
       const fromBalance = Number(fromWallet.balance);
 
       if (fromBalance < amountDecimal) {
-        throw Object.assign(new Error('Insufficient balance'), {
-          code: 'INSUFFICIENT_BALANCE',
+        throw Object.assign(new Error("Insufficient balance"), {
+          code: "INSUFFICIENT_BALANCE",
           statusCode: 422,
         });
       }
@@ -118,8 +130,8 @@ export async function payRoutes(app: FastifyInstance) {
           fromWalletId,
           toWalletId,
           amount: amountDecimal,
-          currency: 'CREDITS',
-          status: 'completed',
+          currency: "CREDITS",
+          status: "completed",
           idempotencyKey,
           reference,
           metadata: metadata as any,
@@ -132,7 +144,7 @@ export async function payRoutes(app: FastifyInstance) {
           {
             walletId: fromWalletId,
             transactionId: transaction.id,
-            entryType: 'debit',
+            entryType: "debit",
             amount: amountDecimal,
             balanceAfter: newFromBalance,
             description: reference ?? `Payment to ${toAgent}`,
@@ -140,7 +152,7 @@ export async function payRoutes(app: FastifyInstance) {
           {
             walletId: toWalletId,
             transactionId: transaction.id,
-            entryType: 'credit',
+            entryType: "credit",
             amount: amountDecimal,
             balanceAfter: newToBalance,
             description: reference ?? `Payment from ${fromAgentId}`,
@@ -159,9 +171,9 @@ export async function payRoutes(app: FastifyInstance) {
       success: true,
       data: {
         transactionId: result.transaction.id,
-        status: 'completed',
+        status: "completed",
         amount: amountDecimal,
-        currency: 'CREDITS',
+        currency: "CREDITS",
         balanceAfter: result.newFromBalance,
         createdAt: result.transaction.createdAt,
       },
@@ -171,8 +183,13 @@ export async function payRoutes(app: FastifyInstance) {
     await setIdempotencyResponse(idempotencyKey, response);
 
     // Enqueue webhook events (fire-and-forget)
-    enqueueWebhook(fromAgentId, 'payment.completed', response.data).catch(() => {});
-    enqueueWebhook(toAgent, 'payment.completed', { ...response.data, role: 'recipient' }).catch(() => {});
+    enqueueWebhook(fromAgentId, "payment.completed", response.data).catch(
+      () => {},
+    );
+    enqueueWebhook(toAgent, "payment.completed", {
+      ...response.data,
+      role: "recipient",
+    }).catch(() => {});
 
     return reply.status(200).send(response);
   });

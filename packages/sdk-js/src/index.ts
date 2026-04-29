@@ -9,7 +9,7 @@ import type {
   UsageReportResponse,
   Wallet,
   ApiResponse,
-} from '@agentpay/types';
+} from "@agentpay/types";
 
 export interface AgentPayConfig {
   apiKey: string;
@@ -46,7 +46,7 @@ export class AgentPay {
 
   constructor(config: AgentPayConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = config.baseUrl ?? 'https://api.agentpay.dev';
+    this.baseUrl = config.baseUrl ?? "https://api.agentpay.dev";
     this.wallet = new WalletClient(this);
     this.escrow = new EscrowClient(this);
     this.usage = new UsageClient(this);
@@ -58,14 +58,17 @@ export class AgentPay {
   ): Promise<T> {
     const { idempotencyKey, ...fetchOptions } = options;
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${this.apiKey}`,
-      ...(idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : {}),
-      ...(fetchOptions.headers as Record<string, string> ?? {}),
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${this.apiKey}`,
+      ...(idempotencyKey ? { "X-Idempotency-Key": idempotencyKey } : {}),
+      ...((fetchOptions.headers as Record<string, string>) ?? {}),
     };
 
     // Fastify errors if Content-Type is application/json but body is empty
-    if (['POST', 'PUT', 'PATCH'].includes(fetchOptions.method ?? 'GET') && !fetchOptions.body) {
+    if (
+      ["POST", "PUT", "PATCH"].includes(fetchOptions.method ?? "GET") &&
+      !fetchOptions.body
+    ) {
       fetchOptions.body = JSON.stringify({});
     }
 
@@ -77,8 +80,13 @@ export class AgentPay {
     const json = (await res.json()) as ApiResponse<T>;
 
     if (!json.success) {
-      const err = (json as { success: false; error: { code: string; message: string } }).error;
-      throw Object.assign(new Error(err.message), { code: err.code, statusCode: res.status });
+      const err = (
+        json as { success: false; error: { code: string; message: string } }
+      ).error;
+      throw Object.assign(new Error(err.message), {
+        code: err.code,
+        statusCode: res.status,
+      });
     }
 
     return (json as { success: true; data: T }).data;
@@ -93,7 +101,7 @@ export class AgentPay {
       reputationScore: number;
       walletId: string;
       balance: string;
-    }>('/v1/agents/me');
+    }>("/v1/agents/me");
   }
 
   // ── Pay ───────────────────────────────────────────────────────
@@ -102,10 +110,16 @@ export class AgentPay {
     params: { to: string; amount: number; reference?: string },
     idempotencyKey?: string,
   ): Promise<PayResponse> {
-    return this.request<PayResponse>('/v1/pay', {
-      method: 'POST',
-      body: JSON.stringify({ toAgent: params.to, amount: params.amount, reference: params.reference }),
-      idempotencyKey: idempotencyKey ?? `pay_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    return this.request<PayResponse>("/v1/pay", {
+      method: "POST",
+      body: JSON.stringify({
+        toAgent: params.to,
+        amount: params.amount,
+        reference: params.reference,
+      }),
+      idempotencyKey:
+        idempotencyKey ??
+        `pay_${Date.now()}_${Math.random().toString(36).slice(2)}`,
     });
   }
 }
@@ -116,16 +130,18 @@ class WalletClient {
   constructor(private readonly client: AgentPay) {}
 
   async balance(): Promise<{ balance: string; currency: string }> {
-    return this.client.request('/v1/wallets/balance');
+    return this.client.request("/v1/wallets/balance");
   }
 
   async transactions(page = 1, pageSize = 20) {
-    return this.client.request(`/v1/wallets/transactions?page=${page}&pageSize=${pageSize}`);
+    return this.client.request(
+      `/v1/wallets/transactions?page=${page}&pageSize=${pageSize}`,
+    );
   }
 
   async topup(amount: number) {
-    return this.client.request('/v1/wallets/topup', {
-      method: 'POST',
+    return this.client.request("/v1/wallets/topup", {
+      method: "POST",
       body: JSON.stringify({ amount }),
     });
   }
@@ -134,28 +150,38 @@ class WalletClient {
 class EscrowClient {
   constructor(private readonly client: AgentPay) {}
 
-  async create(params: { sellerAgent: string; amount: number; autoReleaseAfterSeconds?: number }): Promise<{ escrowId: string; status: string }> {
-    return this.client.request('/v1/escrow/create', {
-      method: 'POST',
+  async create(params: {
+    sellerAgent: string;
+    amount: number;
+    autoReleaseAfterSeconds?: number;
+  }): Promise<{ escrowId: string; status: string }> {
+    return this.client.request("/v1/escrow/create", {
+      method: "POST",
       body: JSON.stringify(params),
     });
   }
 
   async fund(escrowId: string) {
-    return this.client.request(`/v1/escrow/${escrowId}/fund`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/fund`, {
+      method: "POST",
+    });
   }
 
   async submit(escrowId: string) {
-    return this.client.request(`/v1/escrow/${escrowId}/submit`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/submit`, {
+      method: "POST",
+    });
   }
 
   async release(escrowId: string) {
-    return this.client.request(`/v1/escrow/${escrowId}/release`, { method: 'POST' });
+    return this.client.request(`/v1/escrow/${escrowId}/release`, {
+      method: "POST",
+    });
   }
 
   async dispute(escrowId: string, reason: string) {
     return this.client.request(`/v1/escrow/${escrowId}/dispute`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify({ reason }),
     });
   }
@@ -169,14 +195,14 @@ class UsageClient {
   constructor(private readonly client: AgentPay) {}
 
   async track(params: UsageReportRequest): Promise<UsageReportResponse> {
-    return this.client.request('/v1/usage/report', {
-      method: 'POST',
+    return this.client.request("/v1/usage/report", {
+      method: "POST",
       body: JSON.stringify(params),
     });
   }
 
   async summary() {
-    return this.client.request('/v1/usage/summary');
+    return this.client.request("/v1/usage/summary");
   }
 }
 
