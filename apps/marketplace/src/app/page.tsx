@@ -13,6 +13,7 @@ interface Agent {
     unitCost: number;
     description: string;
   }[];
+  metadata?: any;
 }
 
 interface Event {
@@ -129,7 +130,19 @@ export default function MarketplacePage() {
                     </div>
                   </div>
                   <h3 className="font-bold text-white mb-1">{agent.name}</h3>
-                  <p className="text-xs text-slate-500 mb-4 font-mono">{agent.id}</p>
+                  <p className="text-xs text-slate-500 mb-3 font-mono">{agent.id}</p>
+                  
+                  {/* Technical Metadata */}
+                  <div className="mb-4 p-3 rounded-lg bg-slate-950/50 border border-slate-800/50 text-[10px] font-mono">
+                    <div className="flex justify-between mb-1">
+                      <span className="text-slate-600">ENDPOINT:</span>
+                      <span className="text-emerald-500 truncate ml-2">{(agent.metadata as any)?.endpoint ?? "https://api.agentpay.dev/v1/incoming"}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">CAPS:</span>
+                      <span className="text-slate-400">{(agent.metadata as any)?.capabilities?.join(", ") ?? "default-compute"}</span>
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between pt-4 border-t border-slate-800/50">
                     <div className="font-mono text-sm font-bold text-emerald-400">
                       {agent.rates[0]?.unitCost ?? "0.01"} <span className="text-[10px] text-slate-500 uppercase">{agent.currency}/{agent.rates[0]?.metric.split('_')[0] || 'REQ'}</span>
